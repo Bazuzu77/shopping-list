@@ -2,7 +2,7 @@
 
 **Goal:** prove that shopping amounts and purchases are saved correctly on one phone, even without internet or after closing the app.
 
-**Status:** this is a build plan, not a completed app. It uses clearly marked test accounts. Real sign-in and sharing between phones come later.
+**Status — 2026-11-28:** the four-step development slice is implemented and checked on Android. All 27 automated tests and TypeScript checks pass. See the [run guide and device evidence](../../development/offline-core.md). It uses clearly marked test accounts; real sign-in and sharing between phones come later.
 
 ## What you will be able to try
 
@@ -66,7 +66,7 @@ The exact files, function names, tests and execution steps are preserved below f
 
 **Spec:** [approved product behavior](../../specs/product-behavior.md), [sync design](../../architecture/sync-data-design.md), [roadmap](../../../PLAN.md).
 
-**Status:** Ready for implementation review; no code has been created. Design approval does not approve deployment or paid services.
+**Execution status:** Implemented on `codex/offline-core` after explicit user authorization. The checklist below preserves the original execution instructions; actual verification, adjustments and remaining limitations are recorded in the [development guide](../../development/offline-core.md). Deployment and paid services remain outside this authorization.
 
 ## Global constraints
 
@@ -167,6 +167,6 @@ Next plans, in dependency order: identity/provider feasibility and protected loc
 
 ## Self-review record
 
-Scope checked against the approved design: this milestone implements only local exact quantities, purchase identity/reversal, new-demand separation and durable outbox boundaries. Deferred features are listed explicitly, not treated as satisfied. Interfaces use the same names across tasks. Each review-focus risk has assertions in its owning task. Future causal compaction is deliberately disabled rather than guessed. No application tests have been executed while writing this plan.
+Original planning review: scope covers only local exact quantities, purchase identity/reversal, new-demand separation and durable outbox boundaries. Deferred features are listed explicitly, not treated as satisfied. Future causal compaction remains disabled. Implementation review and executed tests are now recorded in the development guide.
 
 </details>
