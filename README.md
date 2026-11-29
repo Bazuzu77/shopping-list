@@ -1,6 +1,8 @@
 # Family Grocery App
 
-An offline-first household shopping app planned for iOS and Android. This repository currently contains approved behavior, architecture and implementation planning; application implementation has not started.
+An offline-first household shopping app planned for iOS and Android. The first development version supports local quantities, purchases, undo and durable SQLite storage using synthetic test accounts. Real sign-in and shared synchronization are still to come.
+
+See [how to run it and what was checked](docs/development/offline-core.md).
 
 ## Start here
 

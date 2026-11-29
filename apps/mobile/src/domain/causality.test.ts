@@ -1,0 +1,24 @@
+import { expect,it } from 'vitest';
+import { createOperation, createLocalOperation } from './commands';
+import { emptyState,reduce } from './reduce';
+import type { LocalCommand } from './types';
+import { encode,decode } from './codec';
+import type { LocalState } from './types';
+const context={accountId:'a',householdId:'h',memberGrantId:'m',deviceId:'device'};
+const add=(id:string):LocalCommand=>({kind:'demand.add',demandId:id,listId:'l',product:{id,name:id,usualUnitId:null},unitId:null,unitMode:'integer',requestedMilli:2000n,assigneeId:'m',observedCompletedDemandIds:[]});
+it('observes only the current quantity head when editing an amount',()=>{
+ let state=emptyState('a','h','l');
+ state=reduce(state,createOperation(context,add('milk'),()=> 'milk-add',1));
+ state=reduce(state,createOperation(context,add('bread'),()=> 'bread-add',2));
+ const edit:LocalCommand={kind:'demand.quantity.set',demandId:'milk',quantityMilli:3000n};
+ const first=createLocalOperation(state,context,edit,()=> 'edit-1',3);state=reduce(state,first);
+ const buy=createLocalOperation(state,context,{kind:'purchase.add',purchaseId:'p',demandId:'milk',quantityMilli:1000n,unitId:null},()=> 'buy',4);state=reduce(state,buy);
+ state=decode<LocalState>(encode(state));
+ const next=createLocalOperation(state,context,edit,()=> 'edit-2',5);
+ expect(first.observedFieldHeads).toEqual(['milk-add']);
+ expect(next.observedFieldHeads).toEqual(['edit-1']);
+ expect(next.dependsOn).toEqual(['edit-1']);
+ expect(buy.observedFieldHeads).toEqual([]);
+ const undo=createLocalOperation(state,context,{kind:'purchase.reverse',purchaseId:'p'},()=> 'undo',6);
+ expect(undo.dependsOn).toEqual(['buy']);expect(undo.observedFieldHeads).toEqual([]);
+});

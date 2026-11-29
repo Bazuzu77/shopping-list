@@ -1,0 +1,9 @@
+{
+  "name": "household-shopping",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "test": "pnpm --dir apps/mobile test:unit",
+    "typecheck": "pnpm --dir apps/mobile typecheck"
+  }
+}

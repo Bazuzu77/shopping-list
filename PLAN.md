@@ -4,6 +4,8 @@ Updated: 2026-11-25
 
 ## Current reading guide
 
+Implementation update — 2026-11-28: the user explicitly authorized implementation. Work on `codex/offline-core` covers the first four tasks: quantities, purchases, local SQLite and a development shopping screen. See [the development guide and verification evidence](docs/development/offline-core.md). This authorization supersedes the older planning-only restrictions below; it does not authorize deployment, paid services or production accounts.
+
 Readability update — 2026-11-28: current design artifacts now begin with everyday explanations, examples and clear approved/open status. Start at the [design reading guide](docs/architecture/README.md). Precise sync and implementation details remain in expandable engineering-reference sections. This historical ledger and the original handover retain their original discussion context; use the current documents for today's rules. No product behavior or completion status changed in this readability pass.
 
 Architecture organization update — 2026-11-28: [epic #33](https://github.com/Bazuzu77/shopping-list/issues/33) now owns #5 (identity selection) and #8 (sync contracts), preserving their dependencies. [Architecture index](docs/architecture/README.md) links the existing artifacts and new [system overview](docs/architecture/system-overview.md). This consolidates the existing baseline; it does not claim implementation or finalize unresolved technical choices. The project now contains 33 issues across six current and eight future epics.
