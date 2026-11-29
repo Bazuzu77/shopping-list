@@ -19,12 +19,15 @@ export default function Shopping(){
  const scrollRef=useRef<ComponentRef<typeof ScrollView>|null>(null);
  const [state,setState]=useState<LocalState|null>(null);const [pending,setPending]=useState(0);
  const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [retry,setRetry]=useState<LocalOperation|null>(null);
- const [collapsed,setCollapsed]=useState(true);const [name,setName]=useState('');const [unitIndex,setUnitIndex]=useState(0);const [amount,setAmount]=useState('1');
+ const [collapsed,setCollapsed]=useState(true);const [name,setName]=useState('');const [unitOverride,setUnitOverride]=useState<number|null>(null);const [amount,setAmount]=useState('1');
  const [editing,setEditing]=useState<{demand:Demand;kind:'edit'|'buy'|'history'}|null>(null);
+ const savedProduct=state?Object.values(state.products).find(p=>normalized(p.name)===normalized(name)):undefined;
+ // An untouched form follows the catalog; even an explicit Items choice is an override.
+ const unitIndex=unitOverride??Math.max(0,units.findIndex(u=>u.id===savedProduct?.usualUnitId));
  const unit=units[unitIndex]!;const mode=editing?editing.demand.unitMode:unit.mode;
  useEffect(()=>{if(editing)scrollRef.current?.scrollTo({y:0,animated:true});},[editing]);
  useEffect(()=>{
-  let cancelled=false;setState(null);setError('');setRetry(null);setEditing(null);setName('');setAmount('1');setUnitIndex(0);setPending(0);setCollapsed(true);
+  let cancelled=false;setState(null);setError('');setRetry(null);setEditing(null);setName('');setAmount('1');setUnitOverride(null);setPending(0);setCollapsed(true);
   openAccountStore(account).then(async store=>{
    if(cancelled){await store.close();return;}
    storeRef.current=store;
@@ -38,14 +41,14 @@ export default function Shopping(){
   lock.current=true;setBusy(true);setError('');let operation=existing;
   try{
    operation??=createLocalOperation(state!,fixtureContext(account),command!,randomUUID,await store.nextSequence());
-   const next=await store.submit(operation);setState(next);setPending((await store.pending()).length);setRetry(null);setEditing(null);setAmount('1');setName('');
+   const next=await store.submit(operation);setState(next);setPending((await store.pending()).length);setRetry(null);setEditing(null);setAmount('1');setName('');setUnitOverride(null);
   }catch(e){setError(`Could not confirm the save: ${String(e)}`);if(operation)setRetry(operation);}finally{lock.current=false;setBusy(false);}
  }
  function save(){
   if(!state)return;const parsed=parseQuantity(amount,mode);if(parsed.kind!=='value'){setError(parsed.kind==='rounds_to_zero'?'Choose a larger amount or smaller unit.':parsed.reason);return;}
   if(editing){void submit(editing.kind==='edit'?{kind:'demand.quantity.set',demandId:editing.demand.id,quantityMilli:parsed.milli}:{kind:'purchase.add',purchaseId:randomUUID(),demandId:editing.demand.id,unitId:editing.demand.unitId,quantityMilli:parsed.milli});return;}
   if(!name.trim()){setError('Choose or enter a product.');return;}
-  const product=Object.values(state.products).find(p=>normalized(p.name)===normalized(name))??{id:randomUUID(),name:name.trim(),usualUnitId:unit.id};
+  const product=savedProduct??{id:randomUUID(),name:name.trim(),usualUnitId:unit.id};
   const matching=Object.values(state.demands).filter(d=>d.productId===product.id&&d.unitId===unit.id);
   const active=matching.find(d=>remaining(state,d.id)>0n);
   if(active){setEditing({demand:active,kind:'edit'});setAmount(formatQuantity(active.requestedMilli));setError('This product is already on the list. Edit its requested amount here.');return;}
@@ -63,9 +66,9 @@ export default function Shopping(){
   <Text style={{fontSize:20,fontWeight:'600'}}>{editing?`${editing.kind==='history'?'Purchase history':editing.kind==='edit'?'Edit requested amount':'Buy an amount'} · ${state.products[editing.demand.productId]!.name}`:'Add a product'}</Text>
   {editing?.kind==='history'?Object.values(state.purchases).filter(p=>p.demandId===editing.demand.id).map(p=><View key={p.id}><Text>{p.productName}: {formatQuantity(p.quantityMilli)} {p.unitId??'items'} {p.reversed?'· undone':''}</Text><Button title="Undo purchase" disabled={disabled||p.reversed} onPress={()=>void submit({kind:'purchase.reverse',purchaseId:p.id})}/></View>):<>
   {!editing?<><TextInput accessibilityLabel="Product name" placeholder="Product name" value={name} editable={!disabled} onChangeText={setName} style={{backgroundColor:'white',padding:12,borderWidth:1,borderRadius:8}}/>
-  {Object.values(state.products).filter(p=>!name||normalized(p.name).includes(normalized(name))).map(p=><Button key={p.id} title={`Use ${p.name}`} disabled={disabled} onPress={()=>{setName(p.name);setUnitIndex(Math.max(0,units.findIndex(u=>u.id===p.usualUnitId)));}}/>)}
-  <View style={{flexDirection:'row',flexWrap:'wrap'}}>{units.map((u,i)=><Button key={u.label} title={`${i===unitIndex?'✓ ':''}${u.label}`} disabled={disabled} onPress={()=>setUnitIndex(i)}/>)}</View></>:<Text>Unit: {editing.demand.unitId??'items'}</Text>}
-  <QuantityInput mode={mode} value={amount} onChange={value=>{setAmount(value);if(!retry)setError('');}}/><Button title={editing?'Save amount':'Add to list'} disabled={disabled} onPress={save}/></>}
+  {Object.values(state.products).filter(p=>!name||normalized(p.name).includes(normalized(name))).map(p=><Button key={p.id} title={`Use ${p.name}`} disabled={disabled} onPress={()=>setName(p.name)}/>)}
+  <View style={{flexDirection:'row',flexWrap:'wrap'}}>{units.map((u,i)=><Button key={u.label} title={`${i===unitIndex?'✓ ':''}${u.label}`} disabled={disabled} onPress={()=>setUnitOverride(i)}/>)}</View></>:<Text>Unit: {editing.demand.unitId??'items'}</Text>}
+  <QuantityInput mode={mode} value={amount} disabled={disabled} onChange={value=>{if(lock.current||retry)return;setAmount(value);setError('');}}/><Button title={editing?'Save amount':'Add to list'} disabled={disabled} onPress={save}/></>}
   {editing?<Button title="Close editor" disabled={disabled} onPress={()=>{setEditing(null);setAmount('1');}}/>:null}
   <Text style={{fontSize:20,fontWeight:'600'}}>To buy</Text>{demands.filter(d=>remaining(state,d.id)>0n).map(row)}
   <Button title={`${collapsed?'Show':'Hide'} Purchased (${demands.filter(d=>remaining(state,d.id)===0n).length})`} disabled={disabled} onPress={toggle}/>{!collapsed?demands.filter(d=>remaining(state,d.id)===0n).map(row):null}

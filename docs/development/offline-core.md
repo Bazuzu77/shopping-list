@@ -44,6 +44,12 @@ To repeat the restart scenario, force-stop Expo Go after the 0.5-litre purchase 
 
 ## How the code is divided
 
+### Review fixes checked on 2026-11-29
+
+The amount field now stays frozen while saving or waiting to retry. Retrying keeps the original operation and amount. Typing an exact saved-product name now applies its usual unit, just like selecting the product. An explicitly selected unit, including Items, overrides that default for one entry without changing the saved product.
+
+Seven component regression cases cover delayed saves, failed-save retries, exact-name reuse, decimal defaults, explicit overrides before and after name entry, and resetting an override after saving. The tests run the real React screen and domain logic with native views and storage replaced by test doubles. All **34 tests**, TypeScript checks and dependency peer checks pass. The Android checks above remain the 2026-11-28 baseline; these follow-up changes were checked with component tests, not a new device run.
+
 | Location | Purpose |
 | --- | --- |
 | `apps/mobile/src/domain` | Exact amount parsing, purchase accounting and change dependencies |
