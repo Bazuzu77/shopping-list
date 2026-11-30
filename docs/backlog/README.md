@@ -4,6 +4,8 @@ Repository: [Bazuzu77/shopping-list](https://github.com/Bazuzu77/shopping-list).
 
 ## Start here
 
+Progress — 2026-11-30: #1–#4 were merged in PR #35. The next bounded step is the [account-access foundation](../superpowers/plans/2026-11-30-account-access-foundation.md), part of #6. [Provider assessment](../architecture/sign-in-provider-assessment.md) records current Supabase evidence and limitations; #5 remains open pending live flow validation and service selection. Neither #5 nor #6 is completed by this foundation.
+
 Read [approved behavior](../specs/product-behavior.md), [sync design and approval](../architecture/sync-data-design.md), then the selected issue. F01–F04 have a detailed [implementation plan](../superpowers/plans/2026-11-25-foundation-offline-core.md). Later stages need a bounded plan before implementation. [Remaining decisions](../decisions/remaining-decisions.md) tracks engineering choices. [PLAN.md](../../PLAN.md) is historical; later approvals supersede older open questions.
 
 ## GitHub Project

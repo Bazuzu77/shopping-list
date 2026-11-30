@@ -4,6 +4,8 @@ An offline-first household shopping app planned for iOS and Android. The first d
 
 See [how to run it and what was checked](docs/development/offline-core.md).
 
+[Try it on an iPhone](docs/development/iphone-testing.md). The next implementation step adds [local account-access guards](docs/development/account-access.md); real sign-in and protected session persistence remain unfinished.
+
 ## Start here
 
 Start with [how the app fits together](docs/architecture/system-overview.md), or use the [design reading guide](docs/architecture/README.md) to find an answer. The design pages use everyday language and examples; exact implementation details are in expandable engineering sections. Design work is tracked by [epic #33](https://github.com/Bazuzu77/shopping-list/issues/33).
