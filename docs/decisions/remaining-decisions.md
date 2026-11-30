@@ -15,6 +15,8 @@ Updated 2026-11-28. The main shopping behavior is agreed. This page separates ge
 | Someone loses household access | Do not offer an export that exposes the removed household's data |
 | Who handles sign-in? | Prefer an established hosted service; the actual provider is not selected |
 
+Update — 30 November 2026: Google and GitHub are requested sign-in options, interpreted as additions to the existing email methods. This chooses the user-facing login options, not the hosted identity service. The [provider assessment](../architecture/sign-in-provider-assessment.md) records setup/linking checks and the proposed iOS privacy-preserving login option.
+
 These are the D1–D7 decisions in the [offline design](../architecture/sync-data-design.md). They are approved, not open questions.
 
 ## Work still needed
