@@ -3,6 +3,8 @@ import type { SqlDatabase, SqlConnection } from '../storage/database';
 import { createOperation } from '../domain/commands';
 import type { LocalCommand } from '../domain/types';
 import { demandsInAdditionOrder } from '../domain/selectors';
+import { AccountAccess } from '../auth/account-access';
+import { guardStore } from '../auth/guarded-store';
 const check=(ok:unknown,message:string)=>{if(!ok)throw new Error(message);};
 export async function runStorageChecks(open:(name:string)=>Promise<SqlDatabase>):Promise<string[]> {
  const results:string[]=[];
@@ -59,7 +61,17 @@ export async function runStorageChecks(open:(name:string)=>Promise<SqlDatabase>)
  check(await b.purchasedCollapsed()===true,'Preference leaked');
  let rejectedAccount=false;try{await b.submit(op);}catch{rejectedAccount=true;}
  check(rejectedAccount,'Cross-account submission accepted');
- await a.close();await b.close();results.push('account isolation and preferences');
+ const access=new AccountAccess(()=>1000);
+ const account={issuer:'fixture://checks',subject:'alpha',accountId:'alpha',expiresAt:2000};
+ access.signIn(account);const lease=access.lease(account);const guarded=guardStore(a,lease);
+ check(lease.signOut((await guarded.pending()).length)==='confirmation_required','Pending-work warning missing');
+ lease.signOut(1,true);
+ let signedOutBlocked=false;try{await guarded.read();}catch{signedOutBlocked=true;}
+ check(signedOutBlocked,'Signed-out account still readable');
+ access.signIn(account);const reopened=guardStore(a,access.lease(account));
+ check((await reopened.pending()).length===1,'Sign-out deleted pending work');
+ check((await reopened.read()).demands.d1?.requestedMilli===2000n,'Sign-out deleted saved shopping data');
+ await reopened.close();await b.close();results.push('account isolation, sign-out preservation and preferences');
  const bound=await open('account-a'); let wrongBinding=false;
  try{await createLocalStore(bound,{...identity,accountId:'beta'});}catch{wrongBinding=true;}
  check(wrongBinding,'Account database rebound');await bound.closeAsync();

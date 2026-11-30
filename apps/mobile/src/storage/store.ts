@@ -10,6 +10,7 @@ async function read(tx:SqlConnection):Promise<LocalState> {
  return decode<LocalState>(row.payload);
 }
 export async function createLocalStore(db:SqlDatabase,identity:Identity) {
+ const accountId=identity.accountId;
  await db.withExclusiveTransactionAsync(async tx=>{
   await migrate(tx);
   const binding=encode(identity);
@@ -23,6 +24,7 @@ export async function createLocalStore(db:SqlDatabase,identity:Identity) {
   }
  });
  return {
+  get accountId(){return accountId;},
   read:()=>read(db),
   pending:async()=> (await db.getAllAsync<{payload:string}>('SELECT payload FROM outbox ORDER BY device_sequence,operation_id')).map(row=>decode<LocalOperation>(row.payload)),
   nextSequence:async()=> (await db.getFirstAsync<{seq:number}>('SELECT COALESCE(MAX(device_sequence),0)+1 AS seq FROM outbox'))!.seq,
