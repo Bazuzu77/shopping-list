@@ -2,6 +2,8 @@
 
 Checked 30 November 2026. **Recommendation for evaluation: Supabase Auth. Not yet selected or configured. Issue #5 remains open.** The local account-access implementation deliberately works without a provider-specific SDK.
 
+Implementation update, 1 December: a [development sign-in screen](../development/social-sign-in.md) now implements Google/GitHub browser login through a configurable Supabase adapter. Sessions are memory-only and isolated from shopping data. Automated SDK and flow tests pass; live provider configuration and acceptance tests are still outstanding. This does not yet complete service selection.
+
 The approved architecture prefers a hosted identity service. Supabase is already the candidate named in that design. Self-hosting an established service remains an alternative if hosting/control requirements rule it out; it adds operational work. Custom password or email-code verification is outside the approved approach.
 
 ## What the documentation establishes

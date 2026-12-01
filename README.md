@@ -4,7 +4,7 @@ An offline-first household shopping app planned for iOS and Android. The first d
 
 See [how to run it and what was checked](docs/development/offline-core.md).
 
-[Try it on an iPhone](docs/development/iphone-testing.md). The next implementation step adds [local account-access guards](docs/development/account-access.md); real sign-in and protected session persistence remain unfinished.
+[Try it on an iPhone](docs/development/iphone-testing.md). [Local account-access guards](docs/development/account-access.md) are implemented. A [Google/GitHub sign-in evaluation screen](docs/development/social-sign-in.md) is available for a configured native build; protected saved sessions and production account integration remain unfinished.
 
 ## Start here
 
