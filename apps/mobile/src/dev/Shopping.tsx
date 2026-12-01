@@ -74,5 +74,6 @@ export default function Shopping(){
   <Button title={`${collapsed?'Show':'Hide'} Purchased (${demands.filter(d=>remaining(state,d.id)===0n).length})`} disabled={disabled} onPress={toggle}/>{!collapsed?demands.filter(d=>remaining(state,d.id)===0n).map(row):null}
   </>}
   {!disabled?<Link href="/dev/storage-checks">Run phone storage checks</Link>:null}
+  {!disabled?<Link href="/dev/sign-in">Test Google / GitHub sign-in</Link>:null}
  </ScrollView>;
 }

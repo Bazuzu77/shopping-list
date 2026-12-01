@@ -5,3 +5,8 @@ coverage/
 .superpowers/
 .worktrees/
 *.log
+.env
+.env.*
+!.env.example
+android/
+ios/
