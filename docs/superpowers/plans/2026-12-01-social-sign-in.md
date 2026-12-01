@@ -17,8 +17,10 @@
 - [x] Add failing flow tests for success, cancellation, invalid/duplicate callbacks, overlapping requests, late results, and errors. Implement a provider-independent controller with an isolated attempt per login and sanitized user-facing failures.
 - [x] Add Supabase PKCE adapter and native browser bridge. Test against the real SDK with a fake HTTP server boundary, including the code verifier and identity validation. Pin dependencies; add public configuration example and ignore local environment files.
 - [x] Add a development-only sign-in screen and entry link. Test disabled/busy states and cleanup. Document native build/provider setup and the limits of this evaluation slice.
-- [ ] Run full tests and typecheck, obtain a fresh review, fix important findings, then commit and update PR #37 and the local handover. Keep issues #5 and #6 open pending the remaining work.
+- [x] Run full tests and typecheck, obtain a fresh review, fix important findings, then commit and update PR #37 and the local handover. Keep issues #5 and #6 open pending the remaining work.
 
 ## Verification record
 
 1 December 2026: new flow, adapter and screen suites first failed because the implementations were absent, then passed. A crypto-support regression demonstrated the SDK's plain-challenge fallback and now passes with an explicit secure-crypto check. Two review findings (duplicate taps and retained identity after navigation) were reproduced with failing tests and fixed. An additional late-exchange/navigation test passes. Full suite: 76 tests; TypeScript: pass. Android production and development JavaScript exports: pass. Native APK builds and live provider login: not run, external configuration remains necessary.
+
+Final review found no other concrete issues. Review boundaries accepted: live OAuth/browser return and server revocation still require configured device tests; saved sessions, shopping-account binding and household permissions remain separate unfinished work. Consequently this PR is a development evaluation, not production sign-in readiness. Published in PR #37; no merge performed.
