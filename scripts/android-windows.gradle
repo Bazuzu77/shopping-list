@@ -1,0 +1,19 @@
+// Apply only to local Windows builds: hash long C++ object paths before Ninja sees them.
+// Invoke with gradlew -I <this file>; no global Gradle or dependency files are changed.
+allprojects {
+    afterEvaluate { project ->
+        if (System.getProperty('os.name').toLowerCase().contains('windows')) {
+            def android = project.extensions.findByName('android')
+            if (android != null) {
+                def arguments = android.defaultConfig.externalNativeBuild.cmake.arguments
+                arguments.removeAll { it.startsWith('-DCMAKE_OBJECT_PATH_MAX=') }
+                arguments.add('-DCMAKE_OBJECT_PATH_MAX=250')
+                // Leave room for long library filenames as well as their hashed directories.
+                def checkout = Integer.toHexString(rootProject.projectDir.canonicalPath.hashCode())
+                def stagingRoot = rootProject.findProperty('shoppingNativeBuildRoot') ?: new File(System.getProperty('java.io.tmpdir'), 'sl-cxx').path
+                android.externalNativeBuild.cmake.buildStagingDirectory =
+                    new File(stagingRoot.toString(), "${checkout}/${Integer.toHexString(project.path.hashCode())}").canonicalFile
+            }
+        }
+    }
+}
