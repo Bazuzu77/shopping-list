@@ -194,7 +194,7 @@ Use client-generated random UUIDs for objects and operations; UUID ordering is a
 | Notification / delivery outbox | Durable private recipient notice, read state, optional push job; separate from authoritative data |
 | Checkpoint / reset manifest | Device/account/household grant scoped feed position, snapshot boundary and purge markers |
 
-These are logical responsibilities, not a mandate for one table per row. Migrations and exact columns belong in the implementation plan. Purchase/product snapshots preserve historical descriptions, but account deletion replaces attribution with Deleted member rather than retaining a personal-name snapshot forever.
+The PostgreSQL migrations define storage for these responsibilities. See [the database user journeys](database-user-journeys.md) for examples covering every table and view. Domain write handlers must allocate change sequences under the same household lock as the purchase handler. Purchase/product snapshots preserve historical descriptions, but account deletion replaces attribution with Deleted member rather than retaining a personal-name snapshot forever.
 
 ### Quantity representation and constraints
 

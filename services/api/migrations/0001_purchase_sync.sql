@@ -102,6 +102,9 @@ CREATE TABLE sync_purchase_grants (
     PRIMARY KEY (household_id, grant_id, device_id)
 );
 
+CREATE VIEW sync_active_purchase_grants AS
+SELECT household_id, grant_id, actor_id, device_id, revoked_at FROM sync_purchase_grants;
+
 CREATE FUNCTION sync_apply_purchase(
     household uuid, grant_id uuid, actor uuid, device uuid,
     operation_id uuid, operation_kind text, target_purchase uuid, operation_request jsonb
@@ -114,7 +117,7 @@ DECLARE
 BEGIN
     PERFORM 1 FROM sync_households WHERE household_id = household FOR UPDATE;
     IF NOT EXISTS (
-        SELECT 1 FROM sync_purchase_grants AS access
+        SELECT 1 FROM sync_active_purchase_grants AS access
         WHERE access.household_id = household AND access.grant_id = sync_apply_purchase.grant_id
           AND access.actor_id = actor AND access.device_id = device AND access.revoked_at IS NULL
         FOR SHARE
