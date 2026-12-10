@@ -1,6 +1,6 @@
 # App design — start here
 
-Updated 2026-11-28. These documents explain the planned app in everyday language. You do not need to read code to understand the design.
+Updated 2026-12-10. These documents explain the planned app in everyday language. You do not need to read code to understand the design.
 
 ## What would you like to understand?
 
@@ -12,7 +12,7 @@ Updated 2026-11-28. These documents explain the planned app in everyday language
 | What will we build first? | [The first working version](../superpowers/plans/2026-11-25-foundation-offline-core.md) |
 | What still needs a decision or more detail? | [What remains to be decided](../decisions/remaining-decisions.md) |
 
-**Status:** the overall direction and listed user-facing rules are approved. The app has not been implemented. Some technical choices remain open.
+**Status** — The local shopping core is implemented. The [first backend milestone](../decisions/remaining-decisions.md#first-backend-milestone--two-phone-sync) covers purchase, undo and retries on two iPhones.
 
 The sync document and first-version plan include expandable **Engineering reference** sections. Those preserve precise details for the person building the app; the main text explains their purpose.
 

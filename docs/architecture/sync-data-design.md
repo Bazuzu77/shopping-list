@@ -237,6 +237,12 @@ Proposed API surface:
 
 Outcome classes: `accepted`, `accepted_with_conflict`, `rejected(reason)`, `dependency_pending(missing_ids)`; transient failures are retryable, not durable rejection. Retrying an operation with the same canonical payload returns its prior outcome. Reusing an ID with a different payload is rejected. A prior success may later be superseded by an accepted concurrent operation under explicit domain rules; history and feed show that transition.
 
+### First purchase sync milestone
+
+Use the purchase operation ID as the purchase ID. An undo has its own operation ID and depends on the original purchase operation. A retry returns the saved outcome without allocating a new feed sequence. Persist the outcome, purchase state and feed change in the same commit. A dependency-pending response can be retried after the purchase arrives.
+
+See the [acceptance scenarios](../decisions/remaining-decisions.md#first-backend-milestone--two-phone-sync) and [implementation plan](../superpowers/plans/2026-12-10-two-iphone-purchase-sync.md).
+
 ### Causal validation
 
 The opaque checkpoint proves a contiguous server frontier was supplied to this grant; it is not a license to reference other households. `observed_field_heads` and `depends_on` represent the specific state on which the user acted. Resolve their transitive graph, validate household/entity membership and known schema, and defer unknown dependencies. A reversal received before its purchase waits; never fabricate the purchase or drop the reversal. A rejected dependency makes downstream intents blocked for revalidation, not silently retargeted. Reconnecting clients query outcomes for ambiguous in-flight operations before replacing anything.
