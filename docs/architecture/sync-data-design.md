@@ -239,7 +239,7 @@ Outcome classes: `accepted`, `accepted_with_conflict`, `rejected(reason)`, `depe
 
 ### First purchase sync milestone
 
-Use the purchase operation ID as the purchase ID. An undo has its own operation ID and depends on the original purchase operation. A retry returns the saved outcome without allocating a new feed sequence. Persist the outcome, purchase state and feed change in the same commit. A dependency-pending response can be retried after the purchase arrives.
+Use the purchase operation ID as the purchase ID. An undo has its own operation ID and depends on the original purchase operation. A retry returns the saved outcome without allocating a new feed sequence. Persist the outcome, purchase state and feed change in the same commit. Verify the active grant and device before looking up a receipt, then compare the verified identity and full canonical request before replaying it. Dependency-pending responses leave no final receipt and can be retried after the purchase arrives. A later undo with a different operation ID returns already undone and preserves the first undo and its actor. Feed pages use immutable purchase snapshots and distinct record and undo events.
 
 See the [acceptance scenarios](../decisions/remaining-decisions.md#first-backend-milestone--two-phone-sync) and [implementation plan](../superpowers/plans/2026-12-10-two-iphone-purchase-sync.md).
 

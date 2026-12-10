@@ -8,6 +8,7 @@ Updated 2026-12-10. These documents explain the planned app in everyday language
 | --- | --- |
 | How does the whole app work? | [How the app fits together](system-overview.md) |
 | What happens when two people work offline? | [How offline changes are combined](sync-data-design.md) |
+| What tables store purchase sync? | [Purchase sync schema](purchase-sync-schema.md) |
 | What exactly should users be able to do? | [How the app should behave](../specs/product-behavior.md) |
 | What will we build first? | [The first working version](../superpowers/plans/2026-11-25-foundation-offline-core.md) |
 | What still needs a decision or more detail? | [What remains to be decided](../decisions/remaining-decisions.md) |
