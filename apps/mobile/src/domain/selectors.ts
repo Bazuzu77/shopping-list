@@ -7,5 +7,5 @@ export function demandsInAdditionOrder(state:LocalState) {
   const operation=decode<LocalOperation>(payload);
   if(operation.command.kind==='demand.add')sequence.set(operation.command.demandId,operation.deviceSequence);
  }
- return Object.values(state.demands).sort((a,b)=>(sequence.get(a.id)??0)-(sequence.get(b.id)??0)||a.id.localeCompare(b.id));
+ return Object.values(state.demands).filter(demand => !demand.deleted).sort((a,b)=>(sequence.get(a.id)??0)-(sequence.get(b.id)??0)||a.id.localeCompare(b.id));
 }

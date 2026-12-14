@@ -17,11 +17,13 @@ Use a native build, because [Expo Go does not support this OAuth callback setup]
 
 From `apps/mobile`, with Node/pnpm and the Android SDK on PATH:
 
+For exact paths and emulator commands on the current Windows PC, use the [native Android guide](android-native-testing.md).
+
 ```powershell
 pnpm exec expo run:android
 ```
 
-Expo generates the Android project and installs the debug build on the emulator. A compatible JDK and Android build tools are also needed; this native build has not yet been verified on this machine. For iOS use `pnpm exec expo run:ios` on a Mac, or prepare a signed cloud development build for an iPhone. No cloud build was created here.
+Expo generates the Android project and installs the debug build on the emulator. On this Windows machine, use the native guide's build command to avoid long C++ paths. The debug APK, unconfigured screen and cold callback have now been verified locally. For iOS use `pnpm exec expo run:ios` on a Mac, or prepare a signed cloud development build for an iPhone. No cloud build was created here.
 
 Open **Test Google / GitHub sign-in** below the development shopping controls. Complete login and check that the expected email appears. Press **Sign out** before testing the other provider. If no email is shared, the screen still reports a verified account. Browser cookies may remember the provider account; app sign-out does not sign you out of Google/GitHub in the browser.
 

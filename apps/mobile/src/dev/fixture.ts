@@ -3,7 +3,12 @@ import { createLocalStore } from '../storage/store';
 import { AccountAccess } from '../auth/account-access';
 import { guardStore } from '../auth/guarded-store';
 export type FixtureAccount='alpha'|'beta';
-export const fixtureContext=(accountId:FixtureAccount)=>({accountId,householdId:'fixture-household',memberGrantId:`fixture-member-${accountId}`,deviceId:`fixture-device-${accountId}`});
+export const fixtureHousehold = {
+ id: 'fixture-household',
+ name: 'Family shopping',
+ participants: ['Alpha', 'Beta'],
+};
+export const fixtureContext=(accountId:FixtureAccount)=>({accountId,householdId:fixtureHousehold.id,memberGrantId:`fixture-member-${accountId}`,deviceId:`fixture-device-${accountId}`});
 const access=new AccountAccess();
 let activeAccount:FixtureAccount|null=null;
 export async function openAccountStore(accountId:FixtureAccount) {
@@ -13,5 +18,5 @@ export async function openAccountStore(accountId:FixtureAccount) {
  if(activeAccount!==accountId){access.signIn({...identity,expiresAt:Number.MAX_SAFE_INTEGER});activeAccount=accountId;}
  const lease=access.lease(identity);
  const db=await openNativeDatabase(`fixture-${accountId}.db`);
- try{return guardStore(await createLocalStore(db,{accountId,householdId:'fixture-household',listId:'fixture-list'}),lease);}catch(error){await db.closeAsync();throw error;}
+ try{return guardStore(await createLocalStore(db,{accountId,householdId:fixtureHousehold.id,listId:'fixture-list'}),lease);}catch(error){await db.closeAsync();throw error;}
 }
