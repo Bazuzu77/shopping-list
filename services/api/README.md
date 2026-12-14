@@ -29,3 +29,5 @@ Read GET /v1/households/{household_id}/sync/snapshot with the same bearer token.
 ## Verification
 
 Run `go test ./...`. To exercise the HTTP handlers and PostgreSQL together, set `SHOPPING_TEST_DATABASE_URL` to a **fresh disposable database** with all migrations applied, then run `go test -count=1 ./...`. The test writes two sessions and a household, and verifies retries, ordered catch-up, cursor isolation, and access revocation.
+
+Read GET /v1/households/{household_id}/sync/receipts?grant={grant_id}&id={operation_id} to reconcile an ambiguous upload. Repeat id up to 100 times. Only durable outcomes for the authenticated account, grant and device are returned. The client retires a matching accepted command once its effect is present in the committed projection.

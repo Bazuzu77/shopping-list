@@ -93,6 +93,13 @@ func TestPurchaseSyncAgainstPostgres(t *testing.T) {
 	upload(testID(7), undoA, "accepted", "")
 	upload(testID(7), undoA, "accepted", "")
 
+	var ledger struct{ Receipts []receipt }
+	receiptPath := route + "receipts?grant=" + testID(11) + "&id=" + buyA.ID + "&id=" + buyB.ID
+	send(http.MethodGet, receiptPath, testID(7), nil, &ledger, http.StatusOK)
+	if len(ledger.Receipts) != 1 || ledger.Receipts[0].ID != buyA.ID || ledger.Receipts[0].Outcome != "applied" {
+		t.Fatalf("bad receipts: %+v", ledger)
+	}
+	send(http.MethodGet, receiptPath, testID(8), nil, nil, http.StatusForbidden)
 	var first, remaining changePage
 	send(http.MethodGet, route+"changes?limit=1", testID(7), nil, &first, http.StatusOK)
 	if !first.HasMore || len(first.Changes) != 1 || first.Changes[0].Kind != "purchase.record" || first.Changes[0].Sequence != 1 {

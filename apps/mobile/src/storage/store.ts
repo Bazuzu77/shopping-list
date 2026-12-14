@@ -31,7 +31,7 @@ export async function createLocalStore(db:SqlDatabase,identity:Identity) {
    if(session.accountId!==accountId || session.householdId!==identity.householdId) throw new Error("Session and saved household differ.");
    await recoverPurchases(db,session,checkAccess);
   },
-  pending:async()=> (await db.getAllAsync<{payload:string}>('SELECT payload FROM outbox ORDER BY device_sequence,operation_id')).map(row=>decode<LocalOperation>(row.payload)),
+  pending:async()=> (await db.getAllAsync<{payload:string}>('SELECT payload FROM pending_outbox ORDER BY device_sequence,operation_id')).map(row=>decode<LocalOperation>(row.payload)),
   nextSequence:async()=> (await db.getFirstAsync<{seq:number}>('SELECT COALESCE(MAX(device_sequence),0)+1 AS seq FROM outbox'))!.seq,
   submit:async(operation:LocalOperation):Promise<LocalState>=>{
    let result:LocalState|undefined;

@@ -50,6 +50,7 @@ func newHandler(db *pgxpool.Pool) http.Handler {
 	mux.HandleFunc("POST /v1/households/{household}/sync/operations", service.upload)
 	mux.HandleFunc("GET /v1/households/{household}/sync/changes", service.changes)
 	mux.HandleFunc("GET /v1/households/{household}/sync/snapshot", service.snapshot)
+	mux.HandleFunc("GET /v1/households/{household}/sync/receipts", service.receipts)
 	return mux
 }
 
