@@ -23,6 +23,7 @@ export function guardStore(raw:LocalStore,lease:AccessLease):LocalStore {
  return {
   get accountId(){return lease.identity.accountId;},
   read:async()=>checkState(await run(()=>raw.read())),
+  recoverPurchases:(session,checkAccess)=>run(()=>raw.recoverPurchases(session,()=>{assert();lease.assertSharing();checkAccess?.();})),
   pending:async()=>{
    const operations=await run(()=>raw.pending());
    if(operations.some(op=>op.accountId!==lease.identity.accountId))throw new AccountAccessError('The pending changes belong to another account.');

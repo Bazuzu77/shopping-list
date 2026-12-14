@@ -9,7 +9,7 @@ function setup(){
  const access=new AccountAccess(()=>1000);access.signIn({...identity,expiresAt:2000});
  const state=emptyState('a','h','l');
  const raw={accountId:'a',read:vi.fn(async()=>state),pending:vi.fn(async():Promise<import('../domain/types').LocalOperation[]>=>[]),nextSequence:vi.fn(async()=>1),
-  submit:vi.fn(async()=>state),purchasedCollapsed:vi.fn(async()=>true),setPurchasedCollapsed:vi.fn(async()=>{}),close:vi.fn(async()=>{})} satisfies LocalStore;
+  recoverPurchases:vi.fn(async()=>{}),submit:vi.fn(async()=>state),purchasedCollapsed:vi.fn(async()=>true),setPurchasedCollapsed:vi.fn(async()=>{}),close:vi.fn(async()=>{})} satisfies LocalStore;
  const store=guardStore(raw,access.lease(identity));return {access,state,raw,store};
 }
 it('blocks all data access after sign-out without deleting or closing the stored work',async()=>{

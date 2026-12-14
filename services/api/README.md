@@ -22,8 +22,12 @@ Results are returned in request order. Each operation commits independently. Res
 
 Send `GET /v1/households/{household_id}/sync/changes` with the same bearer header. Omit `cursor` on the first read. Use the returned `cursor` for the next read after saving the page locally. The cursor is tied to the current account, device, grant, and household. The optional `limit` ranges from 1 to 100 and defaults to 50. The reply contains `changes`, `cursor`, and `has_more`.
 
-Snapshot reset, catalog and list writes, and non-purchase operations remain pending. The current feed assumes change history is retained.
+Apply migration 0003 before running the API. To trim incremental purchase delivery through a committed sequence, call compact_purchase_delivery(household_uuid, sequence). This keeps purchase facts, effective undos and idempotency receipts. A checkpoint below the floor receives HTTP 410 snapshot_required. Foreign checkpoints receive HTTP 400.
+
+Read GET /v1/households/{household_id}/sync/snapshot with the same bearer token. Each page contains up to 50 immutable purchase events under records, a token, head_cursor and next_page. Pass token and page=next_page to continue. A null next_page completes the snapshot. Tokens expire after 15 minutes. Install the entire purchase ledger and head_cursor together, preserve local pending operations, then download changes from that cursor. The endpoint supports the purchase-only milestone.
 
 ## Verification
 
-Run `go test ./...`. To exercise the HTTP handlers and PostgreSQL together, set `SHOPPING_TEST_DATABASE_URL` to a **fresh disposable database** with both migrations applied, then run `go test -count=1 ./...`. The test writes two sessions and a household, and verifies retries, ordered catch-up, cursor isolation, and access revocation.
+Run `go test ./...`. To exercise the HTTP handlers and PostgreSQL together, set `SHOPPING_TEST_DATABASE_URL` to a **fresh disposable database** with all migrations applied, then run `go test -count=1 ./...`. The test writes two sessions and a household, and verifies retries, ordered catch-up, cursor isolation, and access revocation.
+
+Read GET /v1/households/{household_id}/sync/receipts?grant={grant_id}&id={operation_id} to reconcile an ambiguous upload. Repeat id up to 100 times. Only durable outcomes for the authenticated account, grant and device are returned. The client retires a matching accepted command once its effect is present in the committed projection.

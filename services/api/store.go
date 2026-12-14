@@ -149,6 +149,14 @@ func (a *api) readChanges(ctx context.Context, session, household, cursor string
 		}
 	}
 
+	var floor int64
+	if err := tx.QueryRow(ctx, "SELECT feed_floor FROM sync_households WHERE household_id=$1::text::uuid FOR SHARE", household).Scan(&floor); err != nil {
+		return page, err
+	}
+	if position < floor {
+		return page, errSnapshotRequired
+	}
+
 	rows, err := tx.Query(ctx, `
         SELECT sequence, operation_id::text, entity_type, entity_id::text, kind, payload
         FROM household_change_feed

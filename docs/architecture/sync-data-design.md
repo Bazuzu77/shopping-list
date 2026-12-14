@@ -414,3 +414,5 @@ Review record (presented defaults approved; see approval scope at the top):
 The bounded [foundation/offline implementation plan](../superpowers/plans/2026-11-25-foundation-offline-core.md) is now prepared for review. Select provider/tooling based on verified constraints when its milestone requires it. Do not scaffold or deploy based solely on design approval.
 
 </details>
+
+See the [worked reconnect exchange and compaction examples](offline-sync-reset.md) for issue #8.

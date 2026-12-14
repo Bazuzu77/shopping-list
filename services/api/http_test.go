@@ -93,6 +93,13 @@ func TestPurchaseSyncAgainstPostgres(t *testing.T) {
 	upload(testID(7), undoA, "accepted", "")
 	upload(testID(7), undoA, "accepted", "")
 
+	var ledger struct{ Receipts []receipt }
+	receiptPath := route + "receipts?grant=" + testID(11) + "&id=" + buyA.ID + "&id=" + buyB.ID
+	send(http.MethodGet, receiptPath, testID(7), nil, &ledger, http.StatusOK)
+	if len(ledger.Receipts) != 1 || ledger.Receipts[0].ID != buyA.ID || ledger.Receipts[0].Outcome != "applied" {
+		t.Fatalf("bad receipts: %+v", ledger)
+	}
+	send(http.MethodGet, receiptPath, testID(8), nil, nil, http.StatusForbidden)
 	var first, remaining changePage
 	send(http.MethodGet, route+"changes?limit=1", testID(7), nil, &first, http.StatusOK)
 	if !first.HasMore || len(first.Changes) != 1 || first.Changes[0].Kind != "purchase.record" || first.Changes[0].Sequence != 1 {
@@ -110,9 +117,55 @@ func TestPurchaseSyncAgainstPostgres(t *testing.T) {
 	}
 	send(http.MethodGet, "/v1/households/"+testID(2)+"/sync/changes", testID(7), nil, nil, http.StatusForbidden)
 
+	if _, err := db.Exec(ctx, "SELECT compact_purchase_delivery($1::text::uuid,3)", testID(1)); err != nil {
+		t.Fatal(err)
+	}
+	send(http.MethodGet, route+"changes?cursor="+first.Cursor, testID(7), nil, nil, http.StatusGone)
+	send(http.MethodGet, route+"changes?cursor="+first.Cursor, testID(8), nil, nil, http.StatusBadRequest)
+	upload(testID(7), buyA, "accepted", "")
+	var snap snapshotPage
+	send(http.MethodGet, route+"snapshot", testID(7), nil, &snap, http.StatusOK)
+	if len(snap.Records) != 3 || snap.Records[2].Kind != "purchase.undo" || snap.Next != nil {
+		t.Fatalf("bad reset: %+v", snap)
+	}
+	send(http.MethodGet, route+"snapshot?token="+snap.Token, testID(8), nil, nil, http.StatusBadRequest)
+	buyLater := buyB
+	buyLater.ID = testID(19)
+	buyLater.PurchaseID = buyLater.ID
+	upload(testID(8), buyLater, "accepted", "")
+	var repeated snapshotPage
+	send(http.MethodGet, route+"snapshot?token="+snap.Token, testID(7), nil, &repeated, http.StatusOK)
+	if len(repeated.Records) != 3 || repeated.Head != snap.Head {
+		t.Fatal("snapshot moved")
+	}
+	send(http.MethodGet, route+"changes?cursor="+snap.Head, testID(7), nil, &remaining, http.StatusOK)
+	if len(remaining.Changes) != 1 || remaining.Changes[0].EntityID != buyLater.ID {
+		t.Fatal("lost post-snapshot change")
+	}
+	for n := 20; n < 69; n++ {
+		buy := buyA
+		buy.ID = testID(n)
+		buy.PurchaseID = buy.ID
+		upload(testID(7), buy, "accepted", "")
+	}
+	var large, tail snapshotPage
+	send(http.MethodGet, route+"snapshot", testID(7), nil, &large, http.StatusOK)
+	if len(large.Records) != 50 || large.Next == nil {
+		t.Fatalf("bad paging: %+v", large)
+	}
+	continuation := route + "snapshot?token=" + large.Token + "&page=" + *large.Next
+	send(http.MethodGet, continuation, testID(7), nil, &tail, http.StatusOK)
+	if len(tail.Records) != 3 || tail.Records[0].Sequence != 51 || tail.Next != nil || tail.Head != large.Head {
+		t.Fatal("bad continuation")
+	}
+	if _, err := db.Exec(ctx, "UPDATE sync_snapshot_manifests SET expires_at=now() WHERE snapshot_id=$1::text::uuid", large.Token); err != nil {
+		t.Fatal(err)
+	}
+	send(http.MethodGet, continuation, testID(7), nil, nil, http.StatusGone)
 	if _, err := db.Exec(ctx, "UPDATE household_membership_grants SET revoked_at=now() WHERE grant_id=$1::text::uuid", testID(11)); err != nil {
 		t.Fatal(err)
 	}
+	send(http.MethodGet, route+"snapshot?token="+snap.Token, testID(7), nil, nil, http.StatusForbidden)
 	send(http.MethodPost, route+"operations", testID(7), map[string]any{"operations": []operation{buyA}}, nil, http.StatusForbidden)
 	send(http.MethodGet, route+"changes", testID(7), nil, nil, http.StatusForbidden)
 }

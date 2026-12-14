@@ -49,6 +49,8 @@ func newHandler(db *pgxpool.Pool) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /v1/households/{household}/sync/operations", service.upload)
 	mux.HandleFunc("GET /v1/households/{household}/sync/changes", service.changes)
+	mux.HandleFunc("GET /v1/households/{household}/sync/snapshot", service.snapshot)
+	mux.HandleFunc("GET /v1/households/{household}/sync/receipts", service.receipts)
 	return mux
 }
 
@@ -176,6 +178,8 @@ func storeError(w http.ResponseWriter, err error) {
 		problem(w, http.StatusUnauthorized, "invalid_session")
 	case errors.Is(err, errForbidden):
 		problem(w, http.StatusForbidden, "household_access_denied")
+	case errors.Is(err, errSnapshotRequired):
+		problem(w, http.StatusGone, "snapshot_required")
 	case errors.Is(err, errInvalidCursor):
 		problem(w, http.StatusBadRequest, "invalid_cursor")
 	default:
