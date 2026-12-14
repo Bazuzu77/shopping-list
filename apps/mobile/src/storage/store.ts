@@ -1,3 +1,4 @@
+import { recoverPurchases, type PurchaseSession } from './purchase-recovery';
 import { encode, decode } from '../domain/codec';
 import { emptyState, reduce } from '../domain/reduce';
 import type { LocalOperation, LocalState } from '../domain/types';
@@ -26,6 +27,10 @@ export async function createLocalStore(db:SqlDatabase,identity:Identity) {
  return {
   get accountId(){return accountId;},
   read:()=>read(db),
+  recoverPurchases:async(session:PurchaseSession, checkAccess:()=>void=()=>{})=>{
+   if(session.accountId!==accountId || session.householdId!==identity.householdId) throw new Error("Session and saved household differ.");
+   await recoverPurchases(db,session,checkAccess);
+  },
   pending:async()=> (await db.getAllAsync<{payload:string}>('SELECT payload FROM outbox ORDER BY device_sequence,operation_id')).map(row=>decode<LocalOperation>(row.payload)),
   nextSequence:async()=> (await db.getFirstAsync<{seq:number}>('SELECT COALESCE(MAX(device_sequence),0)+1 AS seq FROM outbox'))!.seq,
   submit:async(operation:LocalOperation):Promise<LocalState>=>{
