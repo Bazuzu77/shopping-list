@@ -194,7 +194,7 @@ Use client-generated random UUIDs for objects and operations; UUID ordering is a
 | Notification / delivery outbox | Durable private recipient notice, read state, optional push job; separate from authoritative data |
 | Checkpoint / reset manifest | Device/account/household grant scoped feed position, snapshot boundary and purge markers |
 
-These are logical responsibilities, not a mandate for one table per row. Migrations and exact columns belong in the implementation plan. Purchase/product snapshots preserve historical descriptions, but account deletion replaces attribution with Deleted member rather than retaining a personal-name snapshot forever.
+The PostgreSQL migrations define storage for these responsibilities. See [the database user journeys](database-user-journeys.md) for examples covering every table and view. Domain write handlers must allocate change sequences under the same household lock as the purchase handler. Purchase/product snapshots preserve historical descriptions, but account deletion replaces attribution with Deleted member rather than retaining a personal-name snapshot forever.
 
 ### Quantity representation and constraints
 
@@ -236,6 +236,12 @@ Proposed API surface:
 - Online identity, membership and permanent-deletion commands use the same transactional household coordination/idempotency machinery, not contradictory row-update paths.
 
 Outcome classes: `accepted`, `accepted_with_conflict`, `rejected(reason)`, `dependency_pending(missing_ids)`; transient failures are retryable, not durable rejection. Retrying an operation with the same canonical payload returns its prior outcome. Reusing an ID with a different payload is rejected. A prior success may later be superseded by an accepted concurrent operation under explicit domain rules; history and feed show that transition.
+
+### First purchase sync milestone
+
+Use the purchase operation ID as the purchase ID. An undo has its own operation ID and depends on the original purchase operation. A retry returns the saved outcome without allocating a new feed sequence. Persist the outcome, purchase state and feed change in the same commit. Verify the active grant and device before looking up a receipt, then compare the verified identity and full canonical request before replaying it. Dependency-pending responses leave no final receipt and can be retried after the purchase arrives. A later undo with a different operation ID returns already undone and preserves the first undo and its actor. Feed pages use immutable purchase snapshots and distinct record and undo events.
+
+See the [acceptance scenarios](../decisions/remaining-decisions.md#first-backend-milestone--two-phone-sync) and [implementation plan](../superpowers/plans/2026-12-10-two-iphone-purchase-sync.md).
 
 ### Causal validation
 
@@ -408,3 +414,5 @@ Review record (presented defaults approved; see approval scope at the top):
 The bounded [foundation/offline implementation plan](../superpowers/plans/2026-11-25-foundation-offline-core.md) is now prepared for review. Select provider/tooling based on verified constraints when its milestone requires it. Do not scaffold or deploy based solely on design approval.
 
 </details>
+
+See the [worked reconnect exchange and compaction examples](offline-sync-reset.md) for issue #8.

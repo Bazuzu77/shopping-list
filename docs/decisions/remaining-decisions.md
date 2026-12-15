@@ -1,6 +1,6 @@
 # What remains to be decided
 
-Updated 2026-11-28. The main shopping behavior is agreed. This page separates genuinely unfinished work from questions already answered.
+Updated 2026-12-10. The main shopping behavior is agreed. This page separates genuinely unfinished work from questions already answered.
 
 ## Decisions we do not need to ask again
 
@@ -20,6 +20,20 @@ Update — 30 November 2026: Google and GitHub are requested sign-in options, in
 1 December: the [development login evaluation](../development/social-sign-in.md) is implemented using a configurable Supabase adapter. Live setup/validation, saved sessions and the final provider decision remain outstanding.
 
 These are the D1–D7 decisions in the [offline design](../architecture/sync-data-design.md). They are approved, not open questions.
+
+## First backend milestone — two-phone sync
+
+Start with two phones sharing a household list. Both shoppers can record a purchase of the same item while offline. After reconnecting, both phones show both purchases. Retrying an upload after a lost reply counts the original purchase once.
+
+| Undo scenario | Expected result |
+| --- | --- |
+| Both shoppers buy offline and Phone A undoes its purchase before reconnecting | Both phones converge with only Phone B's purchase active. Retrying either the purchase or the undo preserves that result. |
+| Phone A's purchase reaches the server, its reply is lost, and A undoes the purchase offline | A retries the purchase and sends its undo on reconnect. The server recognizes the original purchase, applies the undo to it, and both phones converge with only Phone B's purchase active. |
+| Phone A closes and reopens the app while offline after undoing its purchase | A still shows the undo as pending after restart. On reconnect, the undo syncs and both phones converge with only Phone B's purchase active. |
+
+Phone A reflects its undo immediately and shows it as pending until the server confirms it. The proposed test setup uses two test members in a preconfigured household, the Go API, PostgreSQL, and a SQLite outbox on each phone. The proposed protocol sends the purchase and undo as separate operations, with the undo referencing the original purchase. The exact exchange rules are tracked in [#8](https://github.com/Bazuzu77/shopping-list/issues/8).
+
+Milestone completion requires an end-to-end run on two physical iPhones, one per test household member. The run exercises offline purchasing, undo and app restart, and verifies that both devices converge after reconnecting. Cover lost replies and duplicate retries with automated checks so those failures can be reproduced reliably.
 
 ## Work still needed
 

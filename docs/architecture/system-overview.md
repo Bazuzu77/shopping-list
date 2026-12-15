@@ -80,6 +80,8 @@ Before release, we need working backups and recovery, secure connections, safe h
 
 ## What is ready and what remains
 
+The [first backend milestone](../decisions/remaining-decisions.md#first-backend-milestone--two-phone-sync) tests offline purchases, undo, app restart and convergence on two physical iPhones.
+
 **Ready as design:** the main parts, the shopping rules and the overall approach to offline changes.
 
 **Still to finish:** [sign-in provider selection (#5)](https://github.com/Bazuzu77/shopping-list/issues/5), [exact messages and worked sync examples (#8)](https://github.com/Bazuzu77/shopping-list/issues/8), database layouts and release arrangements.

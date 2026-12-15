@@ -25,3 +25,7 @@ Open the [project plan](https://github.com/users/Bazuzu77/projects/1/views/2), [
 Planning baseline: Expo/React Native/TypeScript/SQLite mobile client; Go/PostgreSQL modular API; DigitalOcean hosting subject to later deployment approval. No provider, credentials or deployment is configured here.
 
 Use GitHub issues for execution status once published. Keep durable specifications in the repository and link acceptance evidence from each completed issue.
+
+## Pull request merge policy
+
+Use **Squash and merge** for every pull request, including pull requests between feature branches. Each merged PR contributes one commit to its target branch. Give the squash commit a title that describes the complete change.
