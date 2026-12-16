@@ -31,7 +31,7 @@ Start with two phones sharing a household list. Both shoppers can record a purch
 | Phone A's purchase reaches the server, its reply is lost, and A undoes the purchase offline | A retries the purchase and sends its undo on reconnect. The server recognizes the original purchase, applies the undo to it, and both phones converge with only Phone B's purchase active. |
 | Phone A closes and reopens the app while offline after undoing its purchase | A still shows the undo as pending after restart. On reconnect, the undo syncs and both phones converge with only Phone B's purchase active. |
 
-Phone A reflects its undo immediately and shows it as pending until the server confirms it. The proposed test setup uses two test members in a preconfigured household, the Go API, PostgreSQL, and a SQLite outbox on each phone. The proposed protocol sends the purchase and undo as separate operations, with the undo referencing the original purchase. The exact exchange rules are tracked in [#8](https://github.com/Bazuzu77/shopping-list/issues/8).
+Phone A reflects its undo immediately and shows it as pending until the server confirms it. The proposed test setup uses two test members in a preconfigured household, the Go API, PostgreSQL, and a SQLite outbox on each phone. The proposed protocol sends the purchase and undo as separate operations, with the undo referencing the original purchase. The [household sync exchange](../architecture/household-sync-exchange.md) defines the messages and recovery rules for implementation.
 
 Milestone completion requires an end-to-end run on two physical iPhones, one per test household member. The run exercises offline purchasing, undo and app restart, and verifies that both devices converge after reconnecting. Cover lost replies and duplicate retries with automated checks so those failures can be reproduced reliably.
 
@@ -40,8 +40,6 @@ Milestone completion requires an end-to-end run on two physical iPhones, one per
 | Work | What needs to be written or checked | Tracked in |
 | --- | --- | --- |
 | Choose sign-in service | Email codes, optional passwords, recovery, email changes, account deletion, signing out other devices, costs and limitations | [#5](https://github.com/Bazuzu77/shopping-list/issues/5) |
-| Finish the exchange rules | Exact messages sent between phone and server, replies, and examples with expected results | [#8](https://github.com/Bazuzu77/shopping-list/issues/8) |
-| Catch up after a long absence | What information must be kept after older update history is removed, so valid offline work survives and deleted data cannot return | [#8](https://github.com/Bazuzu77/shopping-list/issues/8) |
 | Check two remaining proposals | Same-name products created with different default units; a new competing edit arriving after a conflict was resolved | [#8](https://github.com/Bazuzu77/shopping-list/issues/8) |
 | Protect data on phones | Account separation, encrypted storage support, sign-out, lost membership and revoked sessions | [#6](https://github.com/Bazuzu77/shopping-list/issues/6) |
 | Choose and test notifications | Delivery provider, correct recipients, grouping and safe retries | [#16](https://github.com/Bazuzu77/shopping-list/issues/16) |

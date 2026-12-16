@@ -1,0 +1,602 @@
+{
+  "d2": {
+    "initial": {
+      "token": "T1",
+      "head_sequence": "1",
+      "head_cursor": "C1",
+      "next_page": null,
+      "records": [
+        {
+          "type": "household",
+          "id": "10000000-0000-4000-8000-000000000001",
+          "action": "upsert",
+          "value": {
+            "name": "Home",
+            "policy": "larger",
+            "heads": {}
+          }
+        },
+        {
+          "type": "membership",
+          "id": "10000000-0000-4000-8000-000000000008",
+          "action": "upsert",
+          "value": {
+            "name": "Alice",
+            "active": true,
+            "heads": {}
+          }
+        },
+        {
+          "type": "membership",
+          "id": "10000000-0000-4000-8000-000000000009",
+          "action": "upsert",
+          "value": {
+            "name": "Bob",
+            "active": true,
+            "heads": {}
+          }
+        },
+        {
+          "type": "list",
+          "id": "10000000-0000-4000-8000-000000000010",
+          "action": "upsert",
+          "value": {
+            "name": "Shopping",
+            "needs_name": false,
+            "deleted": false,
+            "defeated_delete_ids": [],
+            "heads": {}
+          }
+        },
+        {
+          "type": "product",
+          "id": "10000000-0000-4000-8000-000000000011",
+          "action": "upsert",
+          "value": {
+            "name": "Milk",
+            "default_unit_id": null,
+            "retired": false,
+            "needs_name": false,
+            "heads": {}
+          }
+        },
+        {
+          "type": "demand",
+          "id": "10000000-0000-4000-8000-000000000002",
+          "action": "upsert",
+          "value": {
+            "list_id": "10000000-0000-4000-8000-000000000010",
+            "product_id": "10000000-0000-4000-8000-000000000011",
+            "generation_id": "10000000-0000-4000-8000-000000000012",
+            "unit_id": null,
+            "membership_id": null,
+            "notes": [],
+            "deleted": false,
+            "defeated_delete_ids": [],
+            "heads": {
+              "deleted": []
+            }
+          }
+        },
+        {
+          "type": "demand_quantity",
+          "id": "10000000-0000-4000-8000-000000000002",
+          "action": "upsert",
+          "value": {
+            "quantity_milli": "1000",
+            "heads": [
+              "10000000-0000-4000-8000-000000000016"
+            ]
+          }
+        }
+      ]
+    },
+    "steps": [
+      {
+        "upload": {
+          "operations": [
+            {
+              "operation_id": "10000000-0000-4000-8000-000000000003",
+              "membership_grant_id": "10000000-0000-4000-8000-000000000006",
+              "device_sequence": "2",
+              "base_checkpoint": "C1",
+              "depends_on": [],
+              "observed_field_heads": [],
+              "target": {
+                "type": "demand",
+                "id": "10000000-0000-4000-8000-000000000002"
+              },
+              "kind": "demand.delete",
+              "payload": {}
+            }
+          ]
+        },
+        "reply": {
+          "results": [
+            {
+              "operation_id": "10000000-0000-4000-8000-000000000003",
+              "status": "accepted",
+              "result_ids": [
+                "10000000-0000-4000-8000-000000000002"
+              ]
+            }
+          ]
+        },
+        "download": {
+          "changes": [
+            {
+              "sequence": "2",
+              "operation_ids": [
+                "10000000-0000-4000-8000-000000000003"
+              ],
+              "records": [
+                {
+                  "type": "demand",
+                  "id": "10000000-0000-4000-8000-000000000002",
+                  "action": "upsert",
+                  "value": {
+                    "list_id": "10000000-0000-4000-8000-000000000010",
+                    "product_id": "10000000-0000-4000-8000-000000000011",
+                    "generation_id": "10000000-0000-4000-8000-000000000012",
+                    "unit_id": null,
+                    "membership_id": null,
+                    "notes": [],
+                    "deleted": true,
+                    "defeated_delete_ids": [],
+                    "heads": {
+                      "deleted": [
+                        "10000000-0000-4000-8000-000000000003"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "cursor": "C2",
+          "has_more": false
+        }
+      },
+      {
+        "upload": {
+          "operations": [
+            {
+              "operation_id": "10000000-0000-4000-8000-000000000004",
+              "membership_grant_id": "10000000-0000-4000-8000-000000000007",
+              "device_sequence": "1",
+              "base_checkpoint": "C1",
+              "depends_on": [],
+              "observed_field_heads": [],
+              "target": {
+                "type": "purchase",
+                "id": "10000000-0000-4000-8000-000000000004"
+              },
+              "kind": "purchase.record",
+              "payload": {
+                "demand_id": "10000000-0000-4000-8000-000000000002",
+                "quantity_milli": "1000",
+                "unit_id": null,
+                "unit_name": null,
+                "product_name": "Milk"
+              }
+            }
+          ]
+        },
+        "reply": {
+          "results": [
+            {
+              "operation_id": "10000000-0000-4000-8000-000000000004",
+              "status": "accepted",
+              "result_ids": [
+                "10000000-0000-4000-8000-000000000004",
+                "10000000-0000-4000-8000-000000000002"
+              ]
+            }
+          ]
+        },
+        "download": {
+          "changes": [
+            {
+              "sequence": "3",
+              "operation_ids": [
+                "10000000-0000-4000-8000-000000000004"
+              ],
+              "records": [
+                {
+                  "type": "purchase",
+                  "id": "10000000-0000-4000-8000-000000000004",
+                  "action": "upsert",
+                  "value": {
+                    "demand_id": "10000000-0000-4000-8000-000000000002",
+                    "quantity_milli": "1000",
+                    "unit_id": null,
+                    "unit_name": null,
+                    "product_name": "Milk",
+                    "actor_id": "10000000-0000-4000-8000-000000000009",
+                    "undone": false,
+                    "heads": {
+                      "undone": [
+                        "10000000-0000-4000-8000-000000000004"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "demand",
+                  "id": "10000000-0000-4000-8000-000000000002",
+                  "action": "upsert",
+                  "value": {
+                    "list_id": "10000000-0000-4000-8000-000000000010",
+                    "product_id": "10000000-0000-4000-8000-000000000011",
+                    "generation_id": "10000000-0000-4000-8000-000000000012",
+                    "unit_id": null,
+                    "membership_id": null,
+                    "notes": [],
+                    "deleted": false,
+                    "defeated_delete_ids": [
+                      "10000000-0000-4000-8000-000000000003"
+                    ],
+                    "heads": {
+                      "deleted": [
+                        "10000000-0000-4000-8000-000000000004"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "cursor": "C3",
+          "has_more": false
+        }
+      },
+      {
+        "upload": {
+          "operations": [
+            {
+              "operation_id": "10000000-0000-4000-8000-000000000005",
+              "membership_grant_id": "10000000-0000-4000-8000-000000000007",
+              "device_sequence": "2",
+              "base_checkpoint": "C3",
+              "depends_on": [
+                "10000000-0000-4000-8000-000000000004"
+              ],
+              "observed_field_heads": [
+                "10000000-0000-4000-8000-000000000004"
+              ],
+              "target": {
+                "type": "purchase",
+                "id": "10000000-0000-4000-8000-000000000004"
+              },
+              "kind": "purchase.undo",
+              "payload": {}
+            }
+          ]
+        },
+        "reply": {
+          "results": [
+            {
+              "operation_id": "10000000-0000-4000-8000-000000000005",
+              "status": "accepted",
+              "result_ids": [
+                "10000000-0000-4000-8000-000000000004"
+              ]
+            }
+          ]
+        },
+        "download": {
+          "changes": [
+            {
+              "sequence": "4",
+              "operation_ids": [
+                "10000000-0000-4000-8000-000000000005"
+              ],
+              "records": [
+                {
+                  "type": "purchase",
+                  "id": "10000000-0000-4000-8000-000000000004",
+                  "action": "upsert",
+                  "value": {
+                    "demand_id": "10000000-0000-4000-8000-000000000002",
+                    "quantity_milli": "1000",
+                    "unit_id": null,
+                    "unit_name": null,
+                    "product_name": "Milk",
+                    "actor_id": "10000000-0000-4000-8000-000000000009",
+                    "undone": true,
+                    "heads": {
+                      "undone": [
+                        "10000000-0000-4000-8000-000000000005"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "cursor": "C4",
+          "has_more": false
+        }
+      }
+    ],
+    "final": {
+      "token": "T4",
+      "head_sequence": "4",
+      "head_cursor": "C4",
+      "next_page": null,
+      "records": [
+        {
+          "type": "household",
+          "id": "10000000-0000-4000-8000-000000000001",
+          "action": "upsert",
+          "value": {
+            "name": "Home",
+            "policy": "larger",
+            "heads": {}
+          }
+        },
+        {
+          "type": "membership",
+          "id": "10000000-0000-4000-8000-000000000008",
+          "action": "upsert",
+          "value": {
+            "name": "Alice",
+            "active": true,
+            "heads": {}
+          }
+        },
+        {
+          "type": "membership",
+          "id": "10000000-0000-4000-8000-000000000009",
+          "action": "upsert",
+          "value": {
+            "name": "Bob",
+            "active": true,
+            "heads": {}
+          }
+        },
+        {
+          "type": "list",
+          "id": "10000000-0000-4000-8000-000000000010",
+          "action": "upsert",
+          "value": {
+            "name": "Shopping",
+            "needs_name": false,
+            "deleted": false,
+            "defeated_delete_ids": [],
+            "heads": {}
+          }
+        },
+        {
+          "type": "product",
+          "id": "10000000-0000-4000-8000-000000000011",
+          "action": "upsert",
+          "value": {
+            "name": "Milk",
+            "default_unit_id": null,
+            "retired": false,
+            "needs_name": false,
+            "heads": {}
+          }
+        },
+        {
+          "type": "demand_quantity",
+          "id": "10000000-0000-4000-8000-000000000002",
+          "action": "upsert",
+          "value": {
+            "quantity_milli": "1000",
+            "heads": [
+              "10000000-0000-4000-8000-000000000016"
+            ]
+          }
+        },
+        {
+          "type": "demand",
+          "id": "10000000-0000-4000-8000-000000000002",
+          "action": "upsert",
+          "value": {
+            "list_id": "10000000-0000-4000-8000-000000000010",
+            "product_id": "10000000-0000-4000-8000-000000000011",
+            "generation_id": "10000000-0000-4000-8000-000000000012",
+            "unit_id": null,
+            "membership_id": null,
+            "notes": [],
+            "deleted": false,
+            "defeated_delete_ids": [
+              "10000000-0000-4000-8000-000000000003"
+            ],
+            "heads": {
+              "deleted": [
+                "10000000-0000-4000-8000-000000000004"
+              ]
+            }
+          }
+        },
+        {
+          "type": "purchase",
+          "id": "10000000-0000-4000-8000-000000000004",
+          "action": "upsert",
+          "value": {
+            "demand_id": "10000000-0000-4000-8000-000000000002",
+            "quantity_milli": "1000",
+            "unit_id": null,
+            "unit_name": null,
+            "product_name": "Milk",
+            "actor_id": "10000000-0000-4000-8000-000000000009",
+            "undone": true,
+            "heads": {
+              "undone": [
+                "10000000-0000-4000-8000-000000000005"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "retry_delete": {
+      "upload": {
+        "operations": [
+          {
+            "operation_id": "10000000-0000-4000-8000-000000000003",
+            "membership_grant_id": "10000000-0000-4000-8000-000000000006",
+            "device_sequence": "2",
+            "base_checkpoint": "C1",
+            "depends_on": [],
+            "observed_field_heads": [],
+            "target": {
+              "type": "demand",
+              "id": "10000000-0000-4000-8000-000000000002"
+            },
+            "kind": "demand.delete",
+            "payload": {}
+          }
+        ]
+      },
+      "reply": {
+        "results": [
+          {
+            "operation_id": "10000000-0000-4000-8000-000000000003",
+            "status": "accepted",
+            "result_ids": [
+              "10000000-0000-4000-8000-000000000002"
+            ]
+          }
+        ]
+      },
+      "download": {
+        "cursor": "C4",
+        "has_more": false,
+        "changes": []
+      }
+    }
+  },
+  "d4": {
+    "prerequisite_receipt": {
+      "operation_id": "10000000-0000-4000-8000-000000000013",
+      "status": "rejected",
+      "reason": "unit_change_defeated",
+      "result_ids": [
+        "10000000-0000-4000-8000-000000000002"
+      ],
+      "sequence": null
+    },
+    "upload": {
+      "operations": [
+        {
+          "operation_id": "10000000-0000-4000-8000-000000000014",
+          "membership_grant_id": "10000000-0000-4000-8000-000000000006",
+          "device_sequence": "9",
+          "base_checkpoint": "C7",
+          "depends_on": [
+            "10000000-0000-4000-8000-000000000013"
+          ],
+          "observed_field_heads": [],
+          "target": {
+            "type": "purchase",
+            "id": "10000000-0000-4000-8000-000000000014"
+          },
+          "kind": "purchase.record",
+          "payload": {
+            "demand_id": "10000000-0000-4000-8000-000000000002",
+            "quantity_milli": "1500",
+            "unit_id": "10000000-0000-4000-8000-000000000015",
+            "unit_name": "litre",
+            "product_name": "Milk"
+          }
+        }
+      ]
+    },
+    "reply": {
+      "results": [
+        {
+          "operation_id": "10000000-0000-4000-8000-000000000014",
+          "status": "accepted",
+          "result_ids": [
+            "10000000-0000-4000-8000-000000000014"
+          ]
+        }
+      ]
+    },
+    "download": {
+      "changes": [
+        {
+          "sequence": "9",
+          "operation_ids": [
+            "10000000-0000-4000-8000-000000000014"
+          ],
+          "records": [
+            {
+              "type": "correction",
+              "id": "10000000-0000-4000-8000-000000000014",
+              "action": "upsert",
+              "value": {
+                "demand_id": "10000000-0000-4000-8000-000000000002",
+                "quantity_milli": "1500",
+                "unit_id": "10000000-0000-4000-8000-000000000015",
+                "unit_name": "litre",
+                "product_name": "Milk",
+                "actor_id": "10000000-0000-4000-8000-000000000008",
+                "failed_dependency_id": "10000000-0000-4000-8000-000000000013",
+                "state": "needs_correction",
+                "heads": {}
+              }
+            }
+          ]
+        }
+      ],
+      "cursor": "C9",
+      "has_more": false
+    },
+    "receipt": {
+      "operation_id": "10000000-0000-4000-8000-000000000014",
+      "status": "accepted",
+      "result_ids": [
+        "10000000-0000-4000-8000-000000000014"
+      ],
+      "sequence": "9"
+    }
+  },
+  "bootstrap": {
+    "initial": {
+      "token": "T0",
+      "head_sequence": "0",
+      "head_cursor": "C0",
+      "next_page": null,
+      "records": []
+    },
+    "first": {
+      "changes": [
+        {
+          "sequence": "1",
+          "operation_ids": [
+            "10000000-0000-4000-8000-000000000016"
+          ],
+          "records": [
+            {
+              "type": "household",
+              "id": "10000000-0000-4000-8000-000000000001",
+              "action": "upsert",
+              "value": {
+                "name": "Home",
+                "policy": "larger",
+                "heads": {}
+              }
+            }
+          ]
+        }
+      ],
+      "cursor": "C1",
+      "has_more": false
+    },
+    "after_first": {
+      "changes": [],
+      "cursor": "C1",
+      "has_more": false
+    }
+  },
+  "remove": {
+    "type": "correction",
+    "id": "10000000-0000-4000-8000-000000000014",
+    "action": "remove"
+  }
+}

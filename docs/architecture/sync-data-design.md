@@ -1,6 +1,6 @@
 # How offline changes are combined
 
-Updated 2026-11-28. **The overall design and D1–D7 user outcomes are approved.** Exact exchange formats and complete worked examples are still unfinished in [issue #8](https://github.com/Bazuzu77/shopping-list/issues/8).
+Updated 2026-11-28. **The overall design and D1–D7 user outcomes are approved.** The [household sync exchange](household-sync-exchange.md) specifies the full-domain messages and worked examples for issue #8.
 
 ## The promise
 
@@ -68,7 +68,7 @@ When a conflict is found, it keeps the household rule in force at that moment. C
 
 A manual choice must identify the conflict it is resolving. If the available choices have changed, an old queued answer must not silently resolve a different situation.
 
-**Still to check:** the proposal for a new competing edit arriving after a choice was already resolved. It must preserve the late person's intent without repeatedly reopening an identical choice.
+The [late-candidate rule](household-sync-exchange.md#two-decisions-for-implementers) preserves materially different late edits and suppresses duplicate choices.
 
 ## The same product can be needed again
 
@@ -81,7 +81,7 @@ A manual choice must identify the conflict it is resolving. If the available cho
 
 When duplicate products or entries combine, the system remembers their original references. It must not count the same purchase through both records.
 
-**Still to check:** exactly how to handle two identical product names created offline with different usual units. The proposal is one product with a choice of future default, while existing list units stay unchanged.
+The [catalog-default rule](household-sync-exchange.md#two-decisions-for-implementers) keeps one product and asks for its future default. Existing list units stay unchanged.
 
 ## Seven important decisions already agreed
 
