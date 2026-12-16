@@ -21,7 +21,8 @@ it('saves real SQLite changes atomically and isolates accounts',async()=>{
     db.exec('BEGIN EXCLUSIVE');try{await cb(tx);db.exec('COMMIT');}catch(error){db.exec('ROLLBACK');throw error;}
    }};return adapter;
   });
-  expect(results).toHaveLength(5);
+  expect(results).toContain('offline deletion, purchase preservation and fresh shopping need');
+  expect(results).toHaveLength(6);
  } finally {
   for(const db of handles)try{db.close();}catch{}
   await rm(folder,{recursive:true,force:true});

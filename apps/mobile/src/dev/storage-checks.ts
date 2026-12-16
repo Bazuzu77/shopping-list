@@ -1,6 +1,7 @@
+import { encode } from '../domain/codec';
 import { createLocalStore } from '../storage/store';
 import type { SqlDatabase, SqlConnection } from '../storage/database';
-import { createOperation } from '../domain/commands';
+import { createLocalOperation, createOperation } from '../domain/commands';
 import type { LocalCommand } from '../domain/types';
 import { demandsInAdditionOrder } from '../domain/selectors';
 import { AccountAccess } from '../auth/account-access';
@@ -32,6 +33,34 @@ export async function runStorageChecks(open:(name:string)=>Promise<SqlDatabase>)
  store=await createLocalStore(await open('durable'),identity);
  check(demandsInAdditionOrder(await store.read()).map(d=>d.id).join(',')==='d1,z-first,a-second','Addition order changed after reopening');
  await store.close(); results.push('restart, addition order, migration rerun, exact serialization and idempotency');
+
+ for (const bought of [500n, 2000n]) {
+  const name = 'delete-' + bought;
+  let shopping = await createLocalStore(await open(name), identity);
+  const submit = async (change: LocalCommand, id: string) => shopping.submit(createLocalOperation(
+   await shopping.read(), context, change, () => id, await shopping.nextSequence(),
+  ));
+  await submit(command, 'add');
+  await submit({kind:'purchase.add', purchaseId:'purchase', demandId:'d1', quantityMilli:bought, unitId:'litre'}, 'buy');
+  const originalPurchase = (await shopping.read()).purchases.purchase;
+  check(originalPurchase?.quantityMilli === bought && originalPurchase.reversed === false, 'Expected an active purchase before deletion');
+  const originalRecord = encode(originalPurchase);
+  await submit({kind:'demand.delete', demandId:'d1'}, 'remove');
+  await shopping.close();
+
+  shopping = await createLocalStore(await open(name), identity);
+  const saved = await shopping.read();
+  check(demandsInAdditionOrder(saved).length === 0, 'Deleted item reappeared after reopen');
+  check(saved.products.milk?.name === 'Milk', 'Deleting an item removed the saved product');
+  check(encode(saved.purchases.purchase) === originalRecord, 'Deleting an item changed purchase history');
+  check((await shopping.pending()).some(op => op.command.kind === 'demand.delete' && op.command.demandId === 'd1'), 'Pending deletion missing after reopen');
+
+  const fresh = await submit({...command, demandId:'d2', product:saved.products.milk!}, 'add-again');
+  check(demandsInAdditionOrder(fresh).map(d => d.id).join() === 'd2', 'Adding the saved product did not start a fresh need');
+  check(fresh.purchases.purchase?.demandId === 'd1', 'Fresh need inherited the previous purchase');
+  await shopping.close();
+ }
+ results.push('offline deletion, purchase preservation and fresh shopping need');
 
  for(const fault of ['outbox','projection'] as const){
   const raw=await open('fault-'+fault);
