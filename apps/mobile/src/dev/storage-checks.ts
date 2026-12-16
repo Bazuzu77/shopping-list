@@ -1,3 +1,4 @@
+import { encode } from '../domain/codec';
 import { createLocalStore } from '../storage/store';
 import type { SqlDatabase, SqlConnection } from '../storage/database';
 import { createLocalOperation, createOperation } from '../domain/commands';
@@ -41,6 +42,9 @@ export async function runStorageChecks(open:(name:string)=>Promise<SqlDatabase>)
   ));
   await submit(command, 'add');
   await submit({kind:'purchase.add', purchaseId:'purchase', demandId:'d1', quantityMilli:bought, unitId:'litre'}, 'buy');
+  const originalPurchase = (await shopping.read()).purchases.purchase;
+  check(originalPurchase?.quantityMilli === bought && originalPurchase.reversed === false, 'Expected an active purchase before deletion');
+  const originalRecord = encode(originalPurchase);
   await submit({kind:'demand.delete', demandId:'d1'}, 'remove');
   await shopping.close();
 
@@ -48,7 +52,7 @@ export async function runStorageChecks(open:(name:string)=>Promise<SqlDatabase>)
   const saved = await shopping.read();
   check(demandsInAdditionOrder(saved).length === 0, 'Deleted item reappeared after reopen');
   check(saved.products.milk?.name === 'Milk', 'Deleting an item removed the saved product');
-  check(saved.purchases.purchase?.quantityMilli === bought, 'Deleting an item changed purchase history');
+  check(encode(saved.purchases.purchase) === originalRecord, 'Deleting an item changed purchase history');
   check((await shopping.pending()).some(op => op.command.kind === 'demand.delete' && op.command.demandId === 'd1'), 'Pending deletion missing after reopen');
 
   const fresh = await submit({...command, demandId:'d2', product:saved.products.milk!}, 'add-again');
